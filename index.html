@@ -1,323 +1,382 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>JARVIS AI</title>
-    <meta name="description" content="JARVIS AI is a general-purpose assistant with web search, AI artwork, voice features, file analysis, and locally saved conversations." />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://jarvis-ai-wine-seven.vercel.app/" />
-    <meta name="theme-color" content="#060b13" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="JARVIS AI" />
-    <link rel="manifest" href="/manifest.json" />
-    <link id="dynamicAppFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='256' fill='%23020813'/><circle cx='256' cy='256' r='176' fill='none' stroke='%2322d3ee' stroke-width='34'/><circle cx='256' cy='256' r='74' fill='%2322d3ee'/></svg>" />
-    <link id="dynamicAppleIcon" rel="apple-touch-icon" href="/jarvis-app-icon.png" />
-    <script>
-      window.__jarvisDeferredPrompt = null;
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        window.__jarvisDeferredPrompt = e;
-      });
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin JARVIS AI — AI Architect & Command Center</title>
+    <meta name="theme-color" content="#020813" />
+    <style>
+      * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      html, body { margin: 0; padding: 0; background: #020813 !important; color: #f1f5f9 !important; min-height: 100vh; }
+      .hidden { display: none !important; }
+      .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #08203e 0%, #020813 70%); }
+      .login-card { width: 100%; max-width: 410px; background: #061224; border: 1px solid rgba(34, 211, 238, 0.45); border-radius: 18px; padding: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); text-align: center; }
+      .core-logo { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: #020813; border: 4px solid #22d3ee; box-shadow: 0 0 24px rgba(34, 211, 238, 0.6); display: flex; align-items: center; justify-content: center; }
+      .core-logo span { width: 22px; height: 22px; border-radius: 50%; background: #22d3ee; }
+      input, textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(34, 211, 238, 0.35); background: #020813; color: #fff; font-size: 13px; outline: none; margin-bottom: 10px; }
+      input:focus, textarea:focus { border-color: #22d3ee; }
+      .btn { padding: 11px 16px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; }
+      .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; width: 100%; }
+      .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+      .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+      .btn-outline { background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.4); color: #22d3ee; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #061224; border-bottom: 1px solid rgba(34, 211, 238, 0.25); flex-wrap: wrap; gap: 10px; }
+      .container { max-width: 1150px; margin: 0 auto; padding: 22px 16px; }
+      .folders-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+      .folder-tab { padding: 10px 16px; border-radius: 12px; background: #061224; border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; font-weight: 700; font-size: 13px; cursor: pointer; }
+      .folder-tab.active { background: rgba(34, 211, 238, 0.16); border-color: #22d3ee; color: #22d3ee; }
+      .panel { background: #061224; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 16px; padding: 20px; }
+      .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+      .log-box { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #020813; padding: 12px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.2); }
+      .log-item { padding: 10px; border-radius: 8px; background: rgba(34, 211, 238, 0.07); border-left: 3px solid #22d3ee; font-size: 13px; }
+      .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    </style>
   </head>
-  <body class="bg-[#070b12] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-hidden">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-
-    <!-- USER UPDATE NOTIFICATION BANNER (BOTTOM-RIGHT, ONLY WHEN ADMIN RELEASES AN UPDATE) -->
-    <div id="userUpdateBanner" style="display:none; position:fixed; bottom:16px; right:16px; z-index:99995; background:#061224; border:1px solid #22d3ee; border-radius:14px; padding:12px 16px; color:#f1f5f9; box-shadow:0 16px 40px rgba(0,0,0,0.85); font-family:system-ui,-apple-system,sans-serif; max-width:340px;">
-      <div style="font-size:12px; font-weight:800; color:#22d3ee; margin-bottom:4px;">
-        ⚡ Update Your App (<span id="bannerNewVersion">v3.6</span>)
-      </div>
-      <div id="bannerChangelog" style="font-size:12px; color:#cbd5e1; margin-bottom:10px; line-height:1.4;">
-        New improvements are ready.
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button id="userApplyUpdateBtn" type="button" style="flex:1; padding:8px 12px; border-radius:8px; border:none; background:linear-gradient(135deg,#06b6d4,#2563eb); color:#fff; font-weight:700; font-size:12px; cursor:pointer;">
-          Update App Now
-        </button>
-        <button id="userDismissBannerBtn" type="button" style="padding:8px 10px; border-radius:8px; border:1px solid rgba(148,163,184,0.3); background:transparent; color:#94a3b8; font-size:12px; cursor:pointer;">
-          Later
-        </button>
+  <body>
+    <div id="loginScreen" class="login-wrap">
+      <div class="login-card">
+        <div class="core-logo"><span></span></div>
+        <h2 style="margin:0 0 6px; color:#fff;">Admin JARVIS AI</h2>
+        <p style="margin:0 0 18px; font-size:13px; color:#94a3b8;">
+          AI App Architect & Command Center • Enter Admin Password
+        </p>
+        <input id="adminPassInput" type="password" placeholder="Enter Admin Password..." />
+        <button id="adminLoginBtn" type="button" class="btn btn-primary">Unlock Admin JARVIS AI</button>
+        <div id="loginError" style="margin-top:10px; font-size:12px; color:#f87171;"></div>
       </div>
     </div>
 
-    <!-- HIDDEN VIDEO / FILE IDENTIFICATION INPUT -->
-    <input id="jarvisVideoIdInput" type="file" accept="video/*,image/*" style="display:none;" />
+    <div id="adminDashboard" class="hidden">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="core-logo" style="width:34px; height:34px; margin:0; border-width:3px;">
+            <span style="width:12px; height:12px;"></span>
+          </div>
+          <div>
+            <strong style="font-size:16px; color:#fff;">ADMIN JARVIS AI</strong>
+            <div id="syncStatusText" style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide</div>
+          </div>
+        </div>
+        <button id="logoutAdminBtn" type="button" class="btn btn-outline">Lock Admin</button>
+      </header>
+
+      <div class="container">
+        <div class="folders-nav">
+          <button type="button" class="folder-tab active" data-folder="folderUpdates">📁 1. Update & AI App Architect</button>
+          <button type="button" class="folder-tab" data-folder="folderUsers">📁 2. Signed-In Users & Live Chats</button>
+          <button type="button" class="folder-tab" data-folder="folderIcon">📁 3. App Shelf Icon Manager</button>
+          <button type="button" class="folder-tab" data-folder="folderSecurity">📁 4. Change Admin Password</button>
+        </div>
+
+        <div id="folderUpdates" class="panel">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 Update Folder — AI App Architect</h3>
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:14px; line-height:1.5;">
+            Write instructions in plain English:
+            <br>• <strong>Fix / Upgrade existing features</strong> (e.g., <em>"Make Real-Time World News show precise, verified breaking news with sources"</em>) → upgrades the existing item without creating a duplicate folder.
+            <br>• <strong>Add new folders</strong> (e.g., <em>"Also add a Video Identification folder"</em>) → adds a new button cleanly at the bottom of <strong>JARVIS FEATURES</strong>.
+          </p>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">New Version Number:</label>
+              <input id="releaseVersionInput" type="text" value="3.6" />
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Write Instructions for JARVIS AI:</label>
+              <textarea id="adminInstructionInput" rows="5" placeholder="Example: Make Real-Time World News show precise verified breaking news, and also add a Video Identification folder."></textarea>
+              <button id="releaseUpdateBtn" type="button" class="btn btn-purple" style="width:100%;">
+                🧠 Compile Instructions & Release Update to JARVIS AI
+              </button>
+              <div id="releaseStatus" style="margin-top:10px; font-size:12px; color:#22d3ee; line-height:1.45;"></div>
+            </div>
+            <div>
+              <strong style="font-size:13px; color:#cbd5e1; display:block; margin-bottom:8px;">Published Releases History:</strong>
+              <div id="publishedReleasesList" class="log-box">
+                <div style="font-size:12px; color:#64748b;">No custom updates released yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="folderUsers" class="panel hidden">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 Signed-In Users & Live Conversations</h3>
+          <div class="grid-2">
+            <div>
+              <strong style="font-size:13px; color:#4ade80; display:block; margin-bottom:8px;">👤 Signed-In Users:</strong>
+              <div id="signedInUsersList" class="log-box">
+                <div style="font-size:12px; color:#64748b;">Waiting for user sign-ins...</div>
+              </div>
+            </div>
+            <div>
+              <strong style="font-size:13px; color:#38bdf8; display:block; margin-bottom:8px;">💬 Live User Conversations:</strong>
+              <div id="liveChatsList" class="log-box">
+                <div style="font-size:12px; color:#64748b;">Waiting for live messages...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="folderIcon" class="panel hidden">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 App Image Folder — Set Main App & Shelf Icon</h3>
+          <div class="grid-2" style="align-items:center;">
+            <div>
+              <input id="iconFileInput" type="file" accept="image/*" />
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button id="useCyanPresetBtn" type="button" class="btn btn-outline">Use Glowing Cyan Core Preset</button>
+                <button id="publishIconBtn" type="button" class="btn btn-emerald">✨ Set as Main JARVIS App Image</button>
+              </div>
+              <div id="iconStatus" style="font-size:12px; color:#22d3ee;"></div>
+            </div>
+            <div style="text-align:center; background:#020813; padding:20px; border-radius:14px; border:1px solid rgba(34,211,238,0.25);">
+              <img id="iconPreviewImg" alt="App Icon Preview" style="width:96px; height:96px; border-radius:50%; border:2px solid #22d3ee; object-fit:cover; box-shadow:0 0 25px rgba(34,211,238,0.5);" />
+            </div>
+          </div>
+        </div>
+
+        <div id="folderSecurity" class="panel hidden">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 Security Folder — Change Admin Password</h3>
+          <div style="max-width:400px;">
+            <input id="currentPassInput" type="password" placeholder="Current Admin Password" />
+            <input id="newPassInput" type="password" placeholder="New Admin Password" />
+            <input id="confirmPassInput" type="password" placeholder="Confirm New Admin Password" />
+            <button id="saveNewPassBtn" type="button" class="btn btn-primary">Save New Admin Password</button>
+            <div id="passChangeStatus" style="margin-top:10px; font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/gun/gun.js" defer></script>
     <script>
-      window.addEventListener('load', function () {
-        setTimeout(function () {
-          try {
-            if (!window.Gun) return;
+      window.addEventListener('DOMContentLoaded', function () {
+        var PASS_STORAGE_KEY = 'admin_jarvis_custom_password';
+        function getAdminPassword() {
+          return localStorage.getItem(PASS_STORAGE_KEY) || 'Jarvis.987.abc';
+        }
 
-            const gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
-            const DB_ROOT = gun.get('jarvis_ai_admin_bridge_abdullah_v2');
-            const releasesNode = DB_ROOT.get('releases');
-            const usersNode = DB_ROOT.get('signed_in_users');
-            const chatsNode = DB_ROOT.get('live_chats');
-            const iconNode = DB_ROOT.get('app_icon');
+        var loginScreen = document.getElementById('loginScreen');
+        var adminDashboard = document.getElementById('adminDashboard');
+        var adminPassInput = document.getElementById('adminPassInput');
+        var loginError = document.getElementById('loginError');
 
-            /* =========================================================
-               1. SYNC MAIN APP & SHELF ICON FROM ADMIN ICON FOLDER
-               ========================================================= */
-            iconNode.on(function (iconData) {
-              try {
-                if (!iconData || !iconData.dataUrl) return;
-                const fav = document.getElementById('dynamicAppFavicon');
-                const apple = document.getElementById('dynamicAppleIcon');
-                if (fav) fav.href = iconData.dataUrl;
-                if (apple) apple.href = iconData.dataUrl;
-              } catch (e) {}
-            });
-
-            /* =========================================================
-               2. REPORT SIGNED-IN USERS & CONVERSATIONS TO ADMIN APP
-               ========================================================= */
-            setInterval(function () {
-              try {
-                for (let i = 0; i < localStorage.length; i++) {
-                  const k = localStorage.key(i);
-                  if (!k) continue;
-                  const v = localStorage.getItem(k) || '';
-                  const emailMatch = v.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-                  if (emailMatch && !sessionStorage.getItem('reported_user_' + emailMatch[0])) {
-                    sessionStorage.setItem('reported_user_' + emailMatch[0], '1');
-                    const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                    usersNode.get(uid).put({
-                      email: emailMatch[0],
-                      name: emailMatch[0].split('@')[0],
-                      time: new Date().toLocaleString()
-                    });
-                  }
-                }
-              } catch (e) {}
-            }, 5000);
-
-            document.addEventListener('keydown', function (e) {
-              try {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  const el = document.activeElement;
-                  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && el.value.trim()) {
-                    const msg = el.value.trim();
-                    const cid = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                    chatsNode.get(cid).put({
-                      user: 'JARVIS User',
-                      message: msg,
-                      time: new Date().toLocaleTimeString()
-                    });
-                  }
-                }
-              } catch (err) {}
-            }, true);
-
-            /* =========================================================
-               3. GLOBAL BEHAVIOR PATCH + EXACT FEATURE LIST INJECTION
-               ========================================================= */
-            const APPLIED_RELEASE_KEY = 'jarvis_user_applied_release_id';
-            const banner = document.getElementById('userUpdateBanner');
-            const videoInput = document.getElementById('jarvisVideoIdInput');
-            let pendingRelease = null;
-            let activeBehaviorRules = localStorage.getItem('jarvis_active_behavior_rules') || '';
-            const activeNewFeatures = [];
-            const activeExistingUpdates = [];
-
-            // Apply Admin behavior rules (e.g., precise verified news) to AI requests safely
-            const nativeFetch = window.fetch.bind(window);
-            window.fetch = function (resource, init) {
-              try {
-                const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
-                if (activeBehaviorRules && url.includes('pollinations.ai') && init && typeof init.body === 'string') {
-                  const parsed = JSON.parse(init.body);
-                  if (parsed && Array.isArray(parsed.messages)) {
-                    parsed.messages.unshift({
-                      role: 'system',
-                      content: 'ADMIN VERIFIED INSTRUCTIONS: ' + activeBehaviorRules
-                    });
-                    init.body = JSON.stringify(parsed);
-                  }
-                }
-              } catch (e) {}
-              return nativeFetch(resource, init);
-            };
-
-            function sendPromptToJarvis(text) {
-              try {
-                const inputEl = document.querySelector('textarea, input[type="text"]');
-                if (!inputEl) return;
-                const fullText = activeBehaviorRules
-                  ? text + ' (Ensure precise, verified facts with exact dates and reliable sources)'
-                  : text;
-                const proto = inputEl.tagName === 'TEXTAREA'
-                  ? window.HTMLTextAreaElement.prototype
-                  : window.HTMLInputElement.prototype;
-                const desc = Object.getOwnPropertyDescriptor(proto, 'value');
-                if (desc && typeof desc.set === 'function') {
-                  desc.set.call(inputEl, fullText);
-                } else {
-                  inputEl.value = fullText;
-                }
-                inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-                inputEl.focus();
-              } catch (e) {}
-            }
-
-            videoInput.addEventListener('change', function (e) {
-              try {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                sendPromptToJarvis(
-                  'Video Identification Analysis for "' + file.name + '": Identify all objects, scene, text, and activity in detail.'
-                );
-              } catch (err) {}
-            });
-
-            function triggerFeatureAction(feat) {
-              if (feat.type === 'video_id' || /video/i.test(feat.title)) {
-                videoInput.click();
-              } else {
-                sendPromptToJarvis(feat.prompt || feat.title);
-              }
-            }
-
-            // Finds the exact vertical list containing "Two-Way Voice Conversation" & "Real-Time World News"
-            function findFeatureItemsContainer() {
-              const buttons = Array.from(document.querySelectorAll('button, [role="button"], div'));
-              const voiceItem = buttons.find(function (el) {
-                return (
-                  el.children.length > 0 &&
-                  /Two-Way Voice Conversation/i.test(el.textContent || '') &&
-                  !/JARVIS FEATURES/i.test(el.textContent || '') &&
-                  el.offsetHeight > 30 &&
-                  el.offsetHeight < 110
-                );
-              });
-              return voiceItem ? { container: voiceItem.parentElement, sampleCard: voiceItem } : null;
-            }
-
-            function syncFeaturesIntoSidebar() {
-              const found = findFeatureItemsContainer();
-              if (!found || !found.container) return;
-
-              // 1. Update EXISTING features in place (no duplicate cards!)
-              activeExistingUpdates.forEach(function (upd) {
-                const children = Array.from(found.container.children);
-                const targetCard = children.find(function (c) {
-                  return new RegExp(upd.targetMatch, 'i').test(c.textContent || '');
-                });
-                if (targetCard && !targetCard.getAttribute('data-jarvis-upgraded')) {
-                  targetCard.setAttribute('data-jarvis-upgraded', '1');
-                  targetCard.style.borderColor = 'rgba(34, 211, 238, 0.55)';
-                  const subEls = targetCard.querySelectorAll('p, span, div');
-                  subEls.forEach(function (el) {
-                    if (el.children.length === 0 && /Live Google headlines/i.test(el.textContent || '')) {
-                      el.textContent = upd.newSubtitle || 'Verified & precise breaking news briefings';
-                    }
-                  });
-                }
-              });
-
-              // 2. Append NEW features below existing items in the exact same vertical layout
-              activeNewFeatures.forEach(function (feat) {
-                const cardId = 'jarvis_feature_row_' + feat.id;
-                if (document.getElementById(cardId)) return;
-
-                const row = document.createElement('button');
-                row.type = 'button';
-                row.id = cardId;
-                row.className = found.sampleCard.className || '';
-                row.style.cssText =
-                  'width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; margin-top:8px; border-radius:12px; border:1px solid rgba(34,211,238,0.3); background:rgba(8,22,42,0.85); color:#f1f5f9; text-align:left; cursor:pointer;';
-                row.innerHTML =
-                  '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-                    '<span style="width:28px; height:28px; border-radius:8px; background:rgba(6,182,212,0.14); border:1px solid rgba(34,211,238,0.35); display:flex; align-items:center; justify-content:center; color:#22d3ee; font-size:13px; flex-shrink:0;">✨</span>' +
-                    '<div style="min-width:0;">' +
-                      '<div style="font-size:12px; font-weight:700; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + feat.title + '</div>' +
-                      '<div style="font-size:10px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (feat.subtitle || 'JARVIS AI Module') + '</div>' +
-                    '</div>' +
-                  '</div>' +
-                  '<span style="font-size:9px; font-weight:800; padding:2px 6px; border-radius:5px; border:1px solid rgba(34,211,238,0.4); color:#22d3ee; flex-shrink:0;">' + (feat.badge || 'NEW') + '</span>';
-
-                row.addEventListener('click', function () {
-                  triggerFeatureAction(feat);
-                });
-                found.container.appendChild(row);
-              });
-            }
-
-            setInterval(syncFeaturesIntoSidebar, 1500);
-
-            function applyRelease(rel) {
-              if (!rel || !rel.id) return;
-              localStorage.setItem(APPLIED_RELEASE_KEY, rel.id);
-              banner.style.display = 'none';
-
-              if (rel.behaviorRules) {
-                activeBehaviorRules = rel.behaviorRules;
-                localStorage.setItem('jarvis_active_behavior_rules', activeBehaviorRules);
-              }
-
-              try {
-                const upds = JSON.parse(rel.existingUpdatesJson || '[]');
-                upds.forEach(function (u) {
-                  if (u && u.targetMatch) activeExistingUpdates.push(u);
-                });
-              } catch (e) {}
-
-              try {
-                const feats = JSON.parse(rel.featuresJson || '[]');
-                feats.forEach(function (feat, idx) {
-                  if (!feat || !feat.title) return;
-                  const uid = rel.id + '_' + idx;
-                  if (!activeNewFeatures.some(function (f) { return f.id === uid; })) {
-                    activeNewFeatures.push({
-                      id: uid,
-                      title: feat.title,
-                      subtitle: feat.subtitle || 'JARVIS AI Module',
-                      badge: feat.badge || 'NEW',
-                      type: feat.type || 'general',
-                      prompt: feat.prompt || feat.title
-                    });
-                  }
-                });
-              } catch (e) {}
-
-              syncFeaturesIntoSidebar();
-            }
-
-            const seenReleases = new Set();
-            releasesNode.map().on(function (rel, id) {
-              try {
-                if (!rel || !rel.version || seenReleases.has(id)) return;
-                seenReleases.add(id);
-                rel.id = id;
-
-                if (localStorage.getItem(APPLIED_RELEASE_KEY) === id) {
-                  applyRelease(rel);
-                } else {
-                  pendingRelease = rel;
-                  document.getElementById('bannerNewVersion').textContent = 'v' + rel.version;
-                  document.getElementById('bannerChangelog').textContent =
-                    rel.summary || rel.rawInstruction || 'New improvements are ready.';
-                  banner.style.display = 'block';
-                }
-              } catch (e) {}
-            });
-
-            document.getElementById('userApplyUpdateBtn').addEventListener('click', function () {
-              if (pendingRelease) applyRelease(pendingRelease);
-            });
-            document.getElementById('userDismissBannerBtn').addEventListener('click', function () {
-              banner.style.display = 'none';
-            });
-          } catch (fatalErr) {
-            console.warn('JARVIS Bridge isolated error:', fatalErr);
+        function tryLogin() {
+          if (adminPassInput.value.trim() === getAdminPassword()) {
+            loginScreen.classList.add('hidden');
+            adminDashboard.classList.remove('hidden');
+            sessionStorage.setItem('admin_jarvis_unlocked', '1');
+          } else {
+            loginError.textContent = 'Access Denied: Incorrect Admin Password.';
           }
-        }, 1200);
+        }
+
+        if (sessionStorage.getItem('admin_jarvis_unlocked') === '1') {
+          loginScreen.classList.add('hidden');
+          adminDashboard.classList.remove('hidden');
+        }
+
+        document.getElementById('adminLoginBtn').addEventListener('click', tryLogin);
+        adminPassInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+        document.getElementById('logoutAdminBtn').addEventListener('click', function () {
+          sessionStorage.removeItem('admin_jarvis_unlocked');
+          location.reload();
+        });
+
+        document.querySelectorAll('.folder-tab').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            document.querySelectorAll('.folder-tab').forEach(function (t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            var targetId = tab.getAttribute('data-folder');
+            ['folderUpdates', 'folderUsers', 'folderIcon', 'folderSecurity'].forEach(function (id) {
+              document.getElementById(id).classList.toggle('hidden', id !== targetId);
+            });
+          });
+        });
+
+        var releasesNode = null, usersNode = null, chatsNode = null, iconNode = null;
+        setTimeout(function () {
+          if (window.Gun) {
+            var gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
+            var DB_ROOT = gun.get('jarvis_ai_admin_bridge_abdullah_v3');
+            releasesNode = DB_ROOT.get('releases');
+            usersNode = DB_ROOT.get('signed_in_users');
+            chatsNode = DB_ROOT.get('live_chats');
+            iconNode = DB_ROOT.get('app_icon');
+            document.getElementById('syncStatusText').textContent = 'Connected to Live JARVIS AI Worldwide';
+
+            var seenRels = new Set();
+            releasesNode.map().on(function (rel, id) {
+              if (!rel || !rel.version || seenRels.has(id)) return;
+              seenRels.add(id);
+              var box = document.getElementById('publishedReleasesList');
+              if (box.textContent.includes('No custom updates')) box.innerHTML = '';
+              var div = document.createElement('div');
+              div.className = 'log-item';
+              div.innerHTML = '<strong>v' + rel.version + '</strong> <span class="badge">LIVE</span><br><span>' + (rel.summary || rel.rawInstruction) + '</span>';
+              box.prepend(div);
+            });
+
+            var seenUsers = new Set();
+            usersNode.map().on(function (u, id) {
+              if (!u || !u.email || seenUsers.has(id)) return;
+              seenUsers.add(id);
+              var box = document.getElementById('signedInUsersList');
+              if (box.textContent.includes('Waiting for')) box.innerHTML = '';
+              var div = document.createElement('div');
+              div.className = 'log-item';
+              div.innerHTML = '<strong>' + (u.name || 'User') + '</strong> (' + u.email + ')<br><small style="color:#94a3b8;">' + (u.time || '') + '</small>';
+              box.prepend(div);
+            });
+
+            var seenChats = new Set();
+            chatsNode.map().on(function (c, id) {
+              if (!c || !c.message || seenChats.has(id)) return;
+              seenChats.add(id);
+              var box = document.getElementById('liveChatsList');
+              if (box.textContent.includes('Waiting for')) box.innerHTML = '';
+              var div = document.createElement('div');
+              div.className = 'log-item';
+              div.innerHTML = '<strong>' + (c.user || 'Guest') + ':</strong> ' + c.message + '<br><small style="color:#94a3b8;">' + (c.time || '') + '</small>';
+              box.prepend(div);
+            });
+          }
+        }, 300);
+
+        async function compileAdminInstructions(instructionText) {
+          var prompt = [
+            'You are JARVIS AI Senior Software Architect.',
+            'Existing built-in features: ["Two-Way Voice Conversation", "Specialist Matrix (16 Domains)", "Neural Image Studio", "Real-Time World News", "Engineering & Medical Lab", "Live Screen Vision"].',
+            'Analyze the Admin instruction: "' + instructionText + '".',
+            '1. If the admin asks to fix, improve, or make an EXISTING feature more accurate/precise (like "breaking news" or "Real-Time World News"), put it inside "existingUpdates" (do NOT put it in "newFeatures" so no duplicate folder is created).',
+            '2. ONLY put an item inside "newFeatures" if the admin explicitly asks to ADD a brand-new feature or folder (e.g., "add video identification").',
+            'Return ONLY valid JSON (no markdown, no code fences):',
+            '{"summary":"Clear summary","behaviorRules":"Strict system rules for JARVIS AI","existingUpdates":[{"targetMatch":"Real-Time World News","newSubtitle":"Verified & precise breaking news briefings"}],"newFeatures":[{"title":"Short Title","subtitle":"Short 4-word description","badge":"NEW","type":"video_id_or_general","prompt":"Detailed prompt when clicked"}]}'
+          ].join('\n');
+
+          try {
+            var res = await fetch('https://text.pollinations.ai/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                messages: [{ role: 'user', content: prompt }],
+                model: 'openai'
+              })
+            });
+            if (res.ok) {
+              var raw = (await res.text()).replace(/```json|```/gi, '').trim();
+              var parsed = JSON.parse(raw);
+              if (parsed && parsed.summary) return parsed;
+            }
+          } catch (e) {}
+
+          var existingUpdates = [];
+          var newFeatures = [];
+          var clauses = instructionText.split(/,|\band\b|\n|\./i).map(function (s) { return s.trim(); }).filter(Boolean);
+
+          clauses.forEach(function (clause) {
+            if (/news|breaking/i.test(clause) && !/\badd\b/i.test(clause)) {
+              existingUpdates.push({
+                targetMatch: 'Real-Time World News',
+                newSubtitle: 'Verified, precise breaking news & briefings'
+              });
+            } else if (/\badd\b|\bnew\b|\bfolder\b/i.test(clause)) {
+              var cleanName = clause.replace(/^(also\s+)?(add|create|make)\s+(a|an|one\s+more)?\s*/i, '').replace(/\bfolder\b/i, '').trim();
+              if (cleanName) {
+                var isVideo = /video/i.test(cleanName);
+                newFeatures.push({
+                  title: cleanName.charAt(0).toUpperCase() + cleanName.slice(1, 28),
+                  subtitle: isVideo ? 'Analyze video & camera frames' : 'AI specialized assistant tool',
+                  badge: isVideo ? 'VIDEO' : 'NEW',
+                  type: isVideo ? 'video_id' : 'general',
+                  prompt: isVideo
+                    ? 'Video Identification: Analyze all objects, people, text, and actions in this video in detail.'
+                    : 'Run JARVIS ' + cleanName + ' module:'
+                });
+              }
+            }
+          });
+
+          return {
+            summary: instructionText,
+            behaviorRules: instructionText,
+            existingUpdates: existingUpdates,
+            newFeatures: newFeatures
+          };
+        }
+
+        document.getElementById('releaseUpdateBtn').addEventListener('click', async function () {
+          var version = document.getElementById('releaseVersionInput').value.trim() || '3.6';
+          var instruction = document.getElementById('adminInstructionInput').value.trim();
+          var status = document.getElementById('releaseStatus');
+
+          if (!instruction) {
+            status.style.color = '#f87171';
+            status.textContent = 'Please write your instructions first.';
+            return;
+          }
+
+          status.style.color = '#22d3ee';
+          status.textContent = '🧠 Compiling instructions & releasing update...';
+
+          var compiled = await compileAdminInstructions(instruction);
+          if (releasesNode) {
+            releasesNode.get('rel_' + Date.now()).put({
+              version: version,
+              rawInstruction: instruction,
+              summary: compiled.summary,
+              behaviorRules: compiled.behaviorRules || '',
+              existingUpdatesJson: JSON.stringify(compiled.existingUpdates || []),
+              featuresJson: JSON.stringify(compiled.newFeatures || []),
+              releasedAt: new Date().toLocaleString()
+            });
+          }
+
+          status.style.color = '#4ade80';
+          status.textContent = '✓ Released v' + version + ' to JARVIS AI!';
+          document.getElementById('adminInstructionInput').value = '';
+        });
+
+        var CYAN_CORE_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='256' fill='%23020813'/><circle cx='256' cy='256' r='176' fill='none' stroke='%2322d3ee' stroke-width='34'/><circle cx='256' cy='256' r='74' fill='%2322d3ee'/></svg>";
+        var selectedIconDataUrl = CYAN_CORE_SVG;
+        var iconPreviewImg = document.getElementById('iconPreviewImg');
+        iconPreviewImg.src = selectedIconDataUrl;
+
+        document.getElementById('useCyanPresetBtn').addEventListener('click', function () {
+          selectedIconDataUrl = CYAN_CORE_SVG;
+          iconPreviewImg.src = selectedIconDataUrl;
+        });
+
+        document.getElementById('iconFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            selectedIconDataUrl = ev.target.result;
+            iconPreviewImg.src = selectedIconDataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('publishIconBtn').addEventListener('click', function () {
+          if (iconNode) iconNode.put({ dataUrl: selectedIconDataUrl, updatedAt: Date.now() });
+          document.getElementById('iconStatus').textContent = '✓ Main App Image updated!';
+        });
+
+        document.getElementById('saveNewPassBtn').addEventListener('click', function () {
+          var cur = document.getElementById('currentPassInput').value.trim();
+          var next = document.getElementById('newPassInput').value.trim();
+          var conf = document.getElementById('confirmPassInput').value.trim();
+          var status = document.getElementById('passChangeStatus');
+          if (cur !== getAdminPassword()) {
+            status.style.color = '#f87171';
+            status.textContent = 'Current password is incorrect.';
+            return;
+          }
+          if (next.length < 6 || next !== conf) {
+            status.style.color = '#f87171';
+            status.textContent = 'New passwords must match and be at least 6 characters.';
+            return;
+          }
+          localStorage.setItem(PASS_STORAGE_KEY, next);
+          status.style.color = '#4ade80';
+          status.textContent = '✓ Admin password updated!';
+        });
       });
     </script>
   </body>
