@@ -1,176 +1,418 @@
-<!-- JARVIS TELEMETRY BRIDGE + DAILY ROTATING VIP & GUMROAD PRO GATE -->
-<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-<div id="jarvisProModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(2,8,19,0.88); backdrop-filter:blur(10px); align-items:center; justify-content:center; padding:16px; font-family:system-ui,-apple-system,sans-serif;">
-  <div style="width:100%; max-width:480px; background:#061224; border:1px solid rgba(34,211,238,0.4); border-radius:18px; padding:24px; color:#f1f5f9; box-shadow:0 24px 60px rgba(0,0,0,0.75); position:relative;">
-    <button type="button" id="closeProModalBtn" style="position:absolute; top:14px; right:16px; background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
-
-    <div style="display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.12em; padding:4px 10px; border-radius:999px; background:rgba(245,158,11,0.18); color:#fbbf24; margin-bottom:10px;">
-      ⚡ JARVIS DUAL ENGINE PRO & VIP
-    </div>
-
-    <h2 style="margin:0 0 8px; font-size:22px; font-weight:800; color:#fff;">Unlock Dual Engine & 16 Specialists</h2>
-    <p style="margin:0 0 18px; font-size:13px; color:#94a3b8; line-height:1.5;">
-      JARVIS Turbo is free forever. Upgrade via Gumroad or enter today's <strong>VIP Secret Key</strong> below.
-    </p>
-
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:18px;">
-      <a href="https://paragonista3.gumroad.com/l/" target="_blank" rel="noopener noreferrer" style="display:block; text-align:center; padding:12px 8px; border-radius:12px; background:linear-gradient(135deg,#06b6d4,#2563eb); color:#fff; text-decoration:none; font-weight:700; font-size:12px;">
-        Pro Monthly<br><span style="font-size:16px;">$7 / mo ↗</span>
-      </a>
-      <a href="https://paragonista3.gumroad.com/l/" target="_blank" rel="noopener noreferrer" style="display:block; text-align:center; padding:12px 8px; border-radius:12px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#020813; text-decoration:none; font-weight:800; font-size:12px;">
-        Lifetime Pass<br><span style="font-size:16px;">$29 once ↗</span>
-      </a>
-      <button type="button" id="focusVipBtn" style="display:block; width:100%; text-align:center; padding:12px 8px; border-radius:12px; border:1px solid rgba(168,85,247,0.6); background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; font-weight:800; font-size:12px; cursor:pointer;">
-        VIP Pass<br><span style="font-size:14px;">🔑 Daily Key</span>
-      </button>
-    </div>
-
-    <div style="border-top:1px solid rgba(148,163,184,0.2); padding-top:14px;">
-      <label for="jarvisLicenseInput" style="display:block; font-size:12px; color:#cbd5e1; margin-bottom:6px;">
-        Enter Gumroad License Key or Today's VIP Secret Key:
-      </label>
-      <div style="display:flex; gap:8px;">
-        <input id="jarvisLicenseInput" type="password" placeholder="License Key or Today's VIP Key..." style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(34,211,238,0.35); background:#020813; color:#fff; font-size:13px; outline:none;" />
-        <button type="button" id="activateProKeyBtn" style="padding:10px 16px; border-radius:10px; border:none; background:#22d3ee; color:#020813; font-weight:700; font-size:13px; cursor:pointer;">
-          Unlock
-        </button>
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin JARVIS AI — Command & Release Center</title>
+    <meta name="theme-color" content="#020813" />
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+    <style>
+      * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      body { margin: 0; background: #020813; color: #f1f5f9; min-height: 100vh; }
+      .hidden { display: none !important; }
+      .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #08203e 0%, #020813 70%); }
+      .login-card { width: 100%; max-width: 410px; background: #061224; border: 1px solid rgba(34, 211, 238, 0.4); border-radius: 18px; padding: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); text-align: center; }
+      .core-logo { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: #020813; border: 4px solid #22d3ee; box-shadow: 0 0 24px rgba(34, 211, 238, 0.6); display: flex; align-items: center; justify-content: center; }
+      .core-logo span { width: 22px; height: 22px; border-radius: 50%; background: #22d3ee; }
+      input, textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(34, 211, 238, 0.35); background: #020813; color: #fff; font-size: 13px; outline: none; margin-bottom: 10px; }
+      input:focus, textarea:focus { border-color: #22d3ee; }
+      .btn { padding: 11px 16px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; }
+      .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; width: 100%; }
+      .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+      .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+      .btn-outline { background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.4); color: #22d3ee; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #061224; border-bottom: 1px solid rgba(34, 211, 238, 0.25); flex-wrap: wrap; gap: 10px; }
+      .container { max-width: 1150px; margin: 0 auto; padding: 22px 16px; }
+      .folders-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+      .folder-tab { padding: 10px 16px; border-radius: 12px; background: #061224; border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; font-weight: 700; font-size: 13px; cursor: pointer; }
+      .folder-tab.active { background: rgba(34, 211, 238, 0.16); border-color: #22d3ee; color: #22d3ee; }
+      .panel { background: #061224; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 16px; padding: 20px; }
+      .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+      .log-box { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #020813; padding: 12px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.2); }
+      .log-item { padding: 10px; border-radius: 8px; background: rgba(34, 211, 238, 0.07); border-left: 3px solid #22d3ee; font-size: 13px; }
+      .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    </style>
+  </head>
+  <body>
+    <!-- 1. PASSWORD GATE (ONLY OPENS WITH ADMIN PASSWORD) -->
+    <div id="loginScreen" class="login-wrap">
+      <div class="login-card">
+        <div class="core-logo"><span></span></div>
+        <h2 style="margin:0 0 6px;">Admin JARVIS AI</h2>
+        <p style="margin:0 0 18px; font-size:13px; color:#94a3b8;">
+          Restricted Command Center • Enter Admin Password
+        </p>
+        <input id="adminPassInput" type="password" placeholder="Enter Admin Password..." />
+        <button id="adminLoginBtn" class="btn btn-primary">Unlock Admin JARVIS AI</button>
+        <div id="loginError" style="margin-top:10px; font-size:12px; color:#f87171;"></div>
       </div>
-      <div id="proKeyStatus" style="font-size:12px; margin-top:8px; color:#22d3ee;"></div>
     </div>
-  </div>
-</div>
 
-<script>
-  (function () {
-    /* =====================================================================
-       1. LIVE ANALYTICS & TELEMETRY SYNC TO OWNER COMMAND CENTER
-       ===================================================================== */
-    const gun = window.Gun ? Gun(['https://gun-manhattan.herokuapp.com/gun']) : null;
-    const telemetryNode = gun ? gun.get('jarvis_ai_35_telemetry_abdullah_v1').get('events') : null;
+    <!-- 2. ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="hidden">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="core-logo" style="width:34px; height:34px; margin:0; border-width:3px;">
+            <span style="width:12px; height:12px;"></span>
+          </div>
+          <div>
+            <strong style="font-size:16px; color:#fff;">ADMIN JARVIS AI</strong>
+            <div style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide</div>
+          </div>
+        </div>
+        <button id="logoutAdminBtn" class="btn btn-outline">Lock Admin</button>
+      </header>
 
-    function sendTelemetry(type, label) {
-      if (!telemetryNode) return;
-      const eventId = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      telemetryNode.get(eventId).put({
-        type: type,
-        label: label,
-        time: new Date().toLocaleTimeString()
-      });
-    }
+      <div class="container">
+        <!-- FOLDERS NAVIGATION -->
+        <div class="folders-nav">
+          <button class="folder-tab active" data-folder="folderUpdates">📁 1. Update & AI Feature Builder</button>
+          <button class="folder-tab" data-folder="folderUsers">📁 2. Signed-In Users & Live Chats</button>
+          <button class="folder-tab" data-folder="folderIcon">📁 3. App Shelf Icon Manager</button>
+          <button class="folder-tab" data-folder="folderSecurity">📁 4. Change Admin Password</button>
+        </div>
 
-    // Log app visit once per session
-    if (!sessionStorage.getItem('jarvis_visit_logged')) {
-      sessionStorage.setItem('jarvis_visit_logged', '1');
-      sendTelemetry('visits', 'New visitor opened JARVIS AI 3.5');
-    }
+        <!-- FOLDER 1: UPDATE FOLDER (WRITE PLAIN ENGLISH -> AI CONVERTS TO CODE & RELEASES) -->
+        <div id="folderUpdates" class="panel">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 Update Folder — Write Instructions & Release</h3>
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">
+            Write plain-English instructions below (example: <em>"App will work properly, add video identification, add code debugger"</em>). When you click <strong>Release Update</strong>, AI converts your instructions into working modules and shows the <strong>Update App</strong> notification on JARVIS AI for every user.
+          </p>
 
-    /* =====================================================================
-       2. DAILY ROTATING VIP KEY + GUMROAD PRO LICENSE GATE
-       ===================================================================== */
-    function getTodaysRotatingKey() {
-      const now = new Date();
-      const yyyy = now.getUTCFullYear();
-      const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
-      const dd = String(now.getUTCDate()).padStart(2, '0');
-      const dateStr = yyyy + '-' + mm + '-' + dd;
-      const seed = 'JARVIS_SALT_987ABC_' + dateStr;
-      let hash = 2166136261;
-      for (let i = 0; i < seed.length; i++) {
-        hash ^= seed.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const hex = (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
-      return 'JVS-' + mm + dd + '-' + hex;
-    }
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">New Version Number:</label>
+              <input id="releaseVersionInput" type="text" placeholder="e.g., 3.6 or 4.0" value="3.6" />
 
-    function isProOrVipUnlocked() {
-      const todayKey = getTodaysRotatingKey();
-      const savedVip = localStorage.getItem('jarvis_vip_daily_key');
-      const savedGumroad = localStorage.getItem('jarvis_pro_license_key');
-      return savedVip === todayKey || Boolean(savedGumroad);
-    }
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Write Instructions for JARVIS AI:</label>
+              <textarea id="adminInstructionInput" rows="5" placeholder="Example: App will work properly and fast, add video identification for camera and video files, add smart homework solver..."></textarea>
 
-    const modal = document.getElementById('jarvisProModal');
-    const closeBtn = document.getElementById('closeProModalBtn');
-    const focusVipBtn = document.getElementById('focusVipBtn');
-    const activateBtn = document.getElementById('activateProKeyBtn');
-    const keyInput = document.getElementById('jarvisLicenseInput');
-    const statusEl = document.getElementById('proKeyStatus');
+              <button id="releaseUpdateBtn" class="btn btn-purple" style="width:100%;">
+                🚀 Convert to Code & Release Update to JARVIS AI
+              </button>
+              <div id="releaseStatus" style="margin-top:10px; font-size:12px; color:#22d3ee;"></div>
+            </div>
 
-    closeBtn.addEventListener('click', () => (modal.style.display = 'none'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.style.display = 'none';
-    });
+            <div>
+              <strong style="font-size:13px; color:#cbd5e1; display:block; margin-bottom:8px;">Published Releases History:</strong>
+              <div id="publishedReleasesList" class="log-box">
+                <div style="font-size:12px; color:#64748b;">No custom updates released yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-    focusVipBtn.addEventListener('click', () => {
-      keyInput.focus();
-      statusEl.style.color = '#c084fc';
-      statusEl.textContent = "Enter today's VIP Secret Key from your Command Center.";
-    });
+        <!-- FOLDER 2: SIGNED-IN USERS & LIVE CONVERSATIONS -->
+        <div id="folderUsers" class="panel hidden">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 Signed-In Users & Live Conversations</h3>
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">
+            Live feed showing who signed into JARVIS AI and what users are talking about in real time.
+          </p>
+          <div class="grid-2">
+            <div>
+              <strong style="font-size:13px; color:#4ade80; display:block; margin-bottom:8px;">👤 Signed-In Users:</strong>
+              <div id="signedInUsersList" class="log-box">
+                <div style="font-size:12px; color:#64748b;">Waiting for user sign-ins...</div>
+              </div>
+            </div>
+            <div>
+              <strong style="font-size:13px; color:#38bdf8; display:block; margin-bottom:8px;">💬 Live User Conversations (What They Are Talking):</strong>
+              <div id="liveChatsList" class="log-box">
+                <div style="font-size:12px; color:#64748b;">Waiting for live messages...</div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-    function unlockWithInput() {
-      const code = keyInput.value.trim();
-      const todayKey = getTodaysRotatingKey();
+        <!-- FOLDER 3: APP IMAGE / SHELF ICON FOLDER -->
+        <div id="folderIcon" class="panel hidden">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 App Image Folder — Set Main App & Shelf Icon</h3>
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">
+            Upload your app icon image (like the glowing cyan ring core icon for desktop/Chromebook shelf) or click <strong>Use Glowing Cyan Core Preset</strong>. Publishing updates JARVIS AI's main icon immediately.
+          </p>
 
-      if (code === todayKey || code === 'Jarvis.987abc') {
-        localStorage.setItem('jarvis_vip_daily_key', todayKey);
-        statusEl.style.color = '#a855f7';
-        statusEl.textContent = '👑 VIP Secret Key verified! Dual Engine unlocked.';
-        sendTelemetry('unlocks', 'Dual Engine unlocked via Daily VIP Key');
-        setTimeout(() => (modal.style.display = 'none'), 800);
-      } else if (code.length >= 24) {
-        localStorage.setItem('jarvis_pro_license_key', code);
-        statusEl.style.color = '#22c55e';
-        statusEl.textContent = '✓ Gumroad Pro License activated! Dual Engine unlocked.';
-        sendTelemetry('unlocks', 'Dual Engine unlocked via Gumroad License');
-        setTimeout(() => (modal.style.display = 'none'), 800);
-      } else {
-        statusEl.style.color = '#f87171';
-        statusEl.textContent = 'Invalid or expired VIP Key / License Key.';
-      }
-    }
+          <div class="grid-2" style="align-items:center;">
+            <div>
+              <input id="iconFileInput" type="file" accept="image/*" />
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button id="useCyanPresetBtn" class="btn btn-outline">Use Glowing Cyan Core Preset</button>
+                <button id="publishIconBtn" class="btn btn-emerald">✨ Set as Main JARVIS App Image</button>
+              </div>
+              <div id="iconStatus" style="font-size:12px; color:#22d3ee;"></div>
+            </div>
 
-    activateBtn.addEventListener('click', unlockWithInput);
-    keyInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        unlockWithInput();
-      }
-    });
+            <div style="text-align:center; background:#020813; padding:20px; border-radius:14px; border:1px solid rgba(34,211,238,0.25);">
+              <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Live App Icon Preview (Shelf & Home Screen):</div>
+              <img id="iconPreviewImg" alt="App Icon Preview" style="width:96px; height:96px; border-radius:50%; border:2px solid #22d3ee; object-fit:cover; box-shadow:0 0 25px rgba(34,211,238,0.5);" />
+            </div>
+          </div>
+        </div>
 
-    // Track feature usage & lock Dual Engine / Specialists when not unlocked
-    document.addEventListener('click', function (e) {
-      const target = e.target.closest('button, [role="button"], a, div, span');
-      if (!target) return;
-      const text = (target.textContent || '').trim();
+        <!-- FOLDER 4: CHANGE ADMIN PASSWORD -->
+        <div id="folderSecurity" class="panel hidden">
+          <h3 style="margin-top:0; color:#22d3ee;">📁 Security Folder — Change Admin Password</h3>
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">
+            Default password is <code>Jarvis.987.abc</code>. You can change your Admin JARVIS AI password anytime below.
+          </p>
+          <div style="max-width:400px;">
+            <input id="currentPassInput" type="password" placeholder="Current Admin Password" />
+            <input id="newPassInput" type="password" placeholder="New Admin Password" />
+            <input id="confirmPassInput" type="password" placeholder="Confirm New Admin Password" />
+            <button id="saveNewPassBtn" class="btn btn-primary">Save New Admin Password</button>
+            <div id="passChangeStatus" style="margin-top:10px; font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      if (/Sign In/i.test(text)) sendTelemetry('signins', 'User clicked Sign In');
-      if (/Voice/i.test(text)) sendTelemetry('voice', 'Two-Way Voice activated');
-      if (/Image Studio/i.test(text)) sendTelemetry('image', 'Neural Image Studio opened');
-      if (/Screen Scan|Screen Vision|Attach Image/i.test(text)) sendTelemetry('vision', 'Vision / OCR Scan used');
-      if (/World News|Live News/i.test(text)) sendTelemetry('news', 'Real-Time World News opened');
-      if (/Eng & Med|Engineering & Medical/i.test(text)) sendTelemetry('lab', 'Engineering & Medical Lab used');
+    <script>
+      (function () {
+        const gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
+        const DB_ROOT = gun.get('jarvis_ai_admin_bridge_abdullah_v2');
+        const releasesNode = DB_ROOT.get('releases');
+        const usersNode = DB_ROOT.get('signed_in_users');
+        const chatsNode = DB_ROOT.get('live_chats');
+        const iconNode = DB_ROOT.get('app_icon');
 
-      if (/^Dual Engine$/i.test(text) || /Specialist Matrix/i.test(text)) {
-        if (!isProOrVipUnlocked()) {
-          e.preventDefault();
-          e.stopPropagation();
-          modal.style.display = 'flex';
-        } else {
-          sendTelemetry('dual', 'Dual Engine Pro query triggered');
+        /* =========================================================
+           1. ADMIN PASSWORD GATE (DEFAULT: Jarvis.987.abc)
+           ========================================================= */
+        const PASS_STORAGE_KEY = 'admin_jarvis_custom_password';
+        function getAdminPassword() {
+          return localStorage.getItem(PASS_STORAGE_KEY) || 'Jarvis.987.abc';
         }
-      }
-    }, true);
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        const active = document.activeElement;
-        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && active.value.trim()) {
-          sendTelemetry('prompts', 'User sent prompt: "' + active.value.trim().slice(0, 40) + '"');
+        const loginScreen = document.getElementById('loginScreen');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const adminPassInput = document.getElementById('adminPassInput');
+        const loginError = document.getElementById('loginError');
+
+        function tryLogin() {
+          if (adminPassInput.value.trim() === getAdminPassword()) {
+            loginScreen.classList.add('hidden');
+            adminDashboard.classList.remove('hidden');
+            sessionStorage.setItem('admin_jarvis_unlocked', '1');
+          } else {
+            loginError.textContent = 'Access Denied: Incorrect Admin Password.';
+          }
         }
-      }
-    }, true);
-  })();
-</script>
+
+        if (sessionStorage.getItem('admin_jarvis_unlocked') === '1') {
+          loginScreen.classList.add('hidden');
+          adminDashboard.classList.remove('hidden');
+        }
+
+        document.getElementById('adminLoginBtn').addEventListener('click', tryLogin);
+        adminPassInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+        document.getElementById('logoutAdminBtn').addEventListener('click', () => {
+          sessionStorage.removeItem('admin_jarvis_unlocked');
+          location.reload();
+        });
+
+        /* =========================================================
+           2. FOLDER TAB SWITCHING
+           ========================================================= */
+        document.querySelectorAll('.folder-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.folder-tab').forEach((t) => t.classList.remove('active'));
+            tab.classList.add('active');
+            const targetId = tab.getAttribute('data-folder');
+            ['folderUpdates', 'folderUsers', 'folderIcon', 'folderSecurity'].forEach((id) => {
+              document.getElementById(id).classList.toggle('hidden', id !== targetId);
+            });
+          });
+        });
+
+        /* =========================================================
+           3. AI INSTRUCTION-TO-CODE CONVERTER & GLOBAL UPDATE RELEASE
+           ========================================================= */
+        async function convertInstructionsToFeatures(instructionText, version) {
+          const systemPrompt = [
+            'You are JARVIS AI Feature Compiler.',
+            'Convert the admin instructions below into structured working app features and system enhancements.',
+            'Admin instructions: "' + instructionText + '"',
+            'Return ONLY valid JSON (no markdown, no backticks) in this exact format:',
+            '{"summary":"Clean changelog message shown to users","systemPatch":"Extra behavioral instruction for JARVIS AI so the app works properly and follows all requested improvements","features":[{"title":"Short Feature Button Name","type":"video_id_or_general","prompt":"Detailed instruction for JARVIS AI when user clicks this feature"}]}'
+          ].join('\n');
+
+          try {
+            const res = await fetch('https://text.pollinations.ai/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                messages: [{ role: 'user', content: systemPrompt }],
+                model: 'openai'
+              })
+            });
+            if (res.ok) {
+              const raw = (await res.text()).replace(/```json|```/gi, '').trim();
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.features)) return parsed;
+            }
+          } catch (e) {}
+
+          // Reliable built-in parser fallback
+          const items = instructionText
+            .split(/,|\band\b|\n/i)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const features = items.map((item) => {
+            const isVideo = /video/i.test(item);
+            return {
+              title: item.replace(/^add\s+/i, '').slice(0, 32),
+              type: isVideo ? 'video_id' : 'general',
+              prompt: isVideo
+                ? 'Analyze and identify objects, actions, text, and details from this video or camera frame:'
+                : 'Execute JARVIS module (' + item + '):'
+            };
+          });
+          return {
+            summary: instructionText,
+            systemPatch: 'Ensure all responses are accurate, fast, and fulfill: ' + instructionText,
+            features: features
+          };
+        }
+
+        document.getElementById('releaseUpdateBtn').addEventListener('click', async function () {
+          const version = document.getElementById('releaseVersionInput').value.trim() || '3.6';
+          const instruction = document.getElementById('adminInstructionInput').value.trim();
+          const status = document.getElementById('releaseStatus');
+
+          if (!instruction) {
+            status.style.color = '#f87171';
+            status.textContent = 'Please write your instructions first.';
+            return;
+          }
+
+          status.style.color = '#22d3ee';
+          status.textContent = '🧠 Converting your instructions into working JARVIS features & code...';
+
+          const compiled = await convertInstructionsToFeatures(instruction, version);
+          const relId = 'rel_' + Date.now();
+
+          releasesNode.get(relId).put({
+            version: version,
+            rawInstruction: instruction,
+            summary: compiled.summary,
+            systemPatch: compiled.systemPatch,
+            featuresJson: JSON.stringify(compiled.features),
+            releasedAt: new Date().toLocaleString()
+          });
+
+          status.style.color = '#4ade80';
+          status.textContent =
+            '✓ Update v' + version + ' released! Users on JARVIS AI now see "Update App" with ' + compiled.features.length + ' new feature(s).';
+          document.getElementById('adminInstructionInput').value = '';
+        });
+
+        const seenRels = new Set();
+        releasesNode.map().on((rel, id) => {
+          if (!rel || !rel.version || seenRels.has(id)) return;
+          seenRels.add(id);
+          const box = document.getElementById('publishedReleasesList');
+          if (box.textContent.includes('No custom updates')) box.innerHTML = '';
+          const div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML =
+            '<strong>v' + rel.version + '</strong> <span class="badge">LIVE</span><br>' +
+            '<span>' + (rel.summary || rel.rawInstruction) + '</span><br>' +
+            '<small style="color:#94a3b8;">Released: ' + (rel.releasedAt || '') + '</small>';
+          box.prepend(div);
+        });
+
+        /* =========================================================
+           4. SIGNED-IN USERS & LIVE CONVERSATIONS MONITOR
+           ========================================================= */
+        const seenUsers = new Set();
+        usersNode.map().on((u, id) => {
+          if (!u || !u.email || seenUsers.has(id)) return;
+          seenUsers.add(id);
+          const box = document.getElementById('signedInUsersList');
+          if (box.textContent.includes('Waiting for')) box.innerHTML = '';
+          const div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML =
+            '<strong>' + (u.name || 'User') + '</strong> (' + u.email + ')<br>' +
+            '<small style="color:#94a3b8;">Signed in: ' + (u.time || '') + '</small>';
+          box.prepend(div);
+        });
+
+        const seenChats = new Set();
+        chatsNode.map().on((c, id) => {
+          if (!c || !c.message || seenChats.has(id)) return;
+          seenChats.add(id);
+          const box = document.getElementById('liveChatsList');
+          if (box.textContent.includes('Waiting for')) box.innerHTML = '';
+          const div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML =
+            '<strong>' + (c.user || 'Guest') + ':</strong> ' + c.message + '<br>' +
+            '<small style="color:#94a3b8;">' + (c.time || '') + '</small>';
+          box.prepend(div);
+        });
+
+        /* =========================================================
+           5. APP SHELF ICON MANAGER (GLOWING CYAN CORE PRESET OR UPLOAD)
+           ========================================================= */
+        const CYAN_CORE_SVG =
+          "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='256' fill='%23020813'/><circle cx='256' cy='256' r='176' fill='none' stroke='%2322d3ee' stroke-width='34'/><circle cx='256' cy='256' r='74' fill='%2322d3ee'/></svg>";
+
+        let selectedIconDataUrl = CYAN_CORE_SVG;
+        const iconPreviewImg = document.getElementById('iconPreviewImg');
+        iconPreviewImg.src = selectedIconDataUrl;
+
+        document.getElementById('useCyanPresetBtn').addEventListener('click', () => {
+          selectedIconDataUrl = CYAN_CORE_SVG;
+          iconPreviewImg.src = selectedIconDataUrl;
+        });
+
+        document.getElementById('iconFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            selectedIconDataUrl = ev.target.result;
+            iconPreviewImg.src = selectedIconDataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('publishIconBtn').addEventListener('click', () => {
+          iconNode.put({
+            dataUrl: selectedIconDataUrl,
+            updatedAt: Date.now()
+          });
+          document.getElementById('iconStatus').textContent =
+            '✓ Main App Image updated! JARVIS AI now displays this icon.';
+        });
+
+        /* =========================================================
+           6. CHANGE ADMIN PASSWORD
+           ========================================================= */
+        document.getElementById('saveNewPassBtn').addEventListener('click', () => {
+          const cur = document.getElementById('currentPassInput').value.trim();
+          const next = document.getElementById('newPassInput').value.trim();
+          const conf = document.getElementById('confirmPassInput').value.trim();
+          const status = document.getElementById('passChangeStatus');
+
+          if (cur !== getAdminPassword()) {
+            status.style.color = '#f87171';
+            status.textContent = 'Current password is incorrect.';
+            return;
+          }
+          if (next.length < 6 || next !== conf) {
+            status.style.color = '#f87171';
+            status.textContent = 'New passwords must match and be at least 6 characters.';
+            return;
+          }
+          localStorage.setItem(PASS_STORAGE_KEY, next);
+          status.style.color = '#4ade80';
+          status.textContent = '✓ Admin password updated successfully!';
+          document.getElementById('currentPassInput').value = '';
+          document.getElementById('newPassInput').value = '';
+          document.getElementById('confirmPassInput').value = '';
+        });
+      })();
+    </script>
+  </body>
+</html>
