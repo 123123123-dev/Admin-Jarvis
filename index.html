@@ -146,6 +146,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gun/gun.js" defer></script>
     <script>
       window.addEventListener('DOMContentLoaded', function () {
+        var CHANNEL_TOPIC = 'jarvis_ai_admin_bridge_abdullah_v4';
         var PASS_STORAGE_KEY = 'admin_jarvis_custom_password';
         function getAdminPassword() {
           return localStorage.getItem(PASS_STORAGE_KEY) || 'Jarvis.987.abc';
@@ -189,52 +190,75 @@
           });
         });
 
+        var seenRels = new Set();
+        var seenUsers = new Set();
+        var seenChats = new Set();
+
+        function renderReleaseItem(rel, id) {
+          if (!rel || !rel.version || seenRels.has(id)) return;
+          seenRels.add(id);
+          var box = document.getElementById('publishedReleasesList');
+          if (box.textContent.includes('No custom updates')) box.innerHTML = '';
+          var div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML = '<strong>v' + rel.version + '</strong> <span class="badge">LIVE</span><br><span>' + (rel.summary || rel.rawInstruction) + '</span>';
+          box.prepend(div);
+        }
+
+        function renderSignedInUser(u, id) {
+          if (!u || !u.email || seenUsers.has(id)) return;
+          seenUsers.add(id);
+          var box = document.getElementById('signedInUsersList');
+          if (box.textContent.includes('Waiting for')) box.innerHTML = '';
+          var div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML = '<strong>' + (u.name || 'User') + '</strong> (' + u.email + ')<br><small style="color:#94a3b8;">Signed in: ' + (u.time || '') + '</small>';
+          box.prepend(div);
+        }
+
+        function renderLiveChat(c, id) {
+          if (!c || !c.message || seenChats.has(id)) return;
+          seenChats.add(id);
+          var box = document.getElementById('liveChatsList');
+          if (box.textContent.includes('Waiting for')) box.innerHTML = '';
+          var div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML = '<strong>' + (c.user || 'Guest') + ':</strong> ' + c.message + '<br><small style="color:#94a3b8;">' + (c.time || '') + '</small>';
+          box.prepend(div);
+        }
+
+        // Listen to ntfy.sh live stream + cached history (since=24h)
+        try {
+          var es = new EventSource('https://ntfy.sh/' + CHANNEL_TOPIC + '/sse?since=24h');
+          es.onmessage = function (ev) {
+            try {
+              var envelope = JSON.parse(ev.data);
+              var data = JSON.parse(envelope.message || '{}');
+              var key = envelope.id || String(data.ts || Date.now());
+              if (data.eventType === 'user_signin') renderSignedInUser(data, data.email + '_' + (data.time || key));
+              if (data.eventType === 'user_chat') renderLiveChat(data, key);
+              if (data.eventType === 'release') renderReleaseItem(data, data.id || key);
+            } catch (err) {}
+          };
+        } catch (e) {}
+
         var releasesNode = null, usersNode = null, chatsNode = null, iconNode = null;
         setTimeout(function () {
           if (window.Gun) {
-            var gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
-            var DB_ROOT = gun.get('jarvis_ai_admin_bridge_abdullah_v3');
+            var gun = Gun([
+              'https://gun-manhattan.herokuapp.com/gun',
+              'https://relay.peer.ooo/gun',
+              'https://gun-us.herokuapp.com/gun'
+            ]);
+            var DB_ROOT = gun.get(CHANNEL_TOPIC);
             releasesNode = DB_ROOT.get('releases');
             usersNode = DB_ROOT.get('signed_in_users');
             chatsNode = DB_ROOT.get('live_chats');
             iconNode = DB_ROOT.get('app_icon');
-            document.getElementById('syncStatusText').textContent = 'Connected to Live JARVIS AI Worldwide';
 
-            var seenRels = new Set();
-            releasesNode.map().on(function (rel, id) {
-              if (!rel || !rel.version || seenRels.has(id)) return;
-              seenRels.add(id);
-              var box = document.getElementById('publishedReleasesList');
-              if (box.textContent.includes('No custom updates')) box.innerHTML = '';
-              var div = document.createElement('div');
-              div.className = 'log-item';
-              div.innerHTML = '<strong>v' + rel.version + '</strong> <span class="badge">LIVE</span><br><span>' + (rel.summary || rel.rawInstruction) + '</span>';
-              box.prepend(div);
-            });
-
-            var seenUsers = new Set();
-            usersNode.map().on(function (u, id) {
-              if (!u || !u.email || seenUsers.has(id)) return;
-              seenUsers.add(id);
-              var box = document.getElementById('signedInUsersList');
-              if (box.textContent.includes('Waiting for')) box.innerHTML = '';
-              var div = document.createElement('div');
-              div.className = 'log-item';
-              div.innerHTML = '<strong>' + (u.name || 'User') + '</strong> (' + u.email + ')<br><small style="color:#94a3b8;">' + (u.time || '') + '</small>';
-              box.prepend(div);
-            });
-
-            var seenChats = new Set();
-            chatsNode.map().on(function (c, id) {
-              if (!c || !c.message || seenChats.has(id)) return;
-              seenChats.add(id);
-              var box = document.getElementById('liveChatsList');
-              if (box.textContent.includes('Waiting for')) box.innerHTML = '';
-              var div = document.createElement('div');
-              div.className = 'log-item';
-              div.innerHTML = '<strong>' + (c.user || 'Guest') + ':</strong> ' + c.message + '<br><small style="color:#94a3b8;">' + (c.time || '') + '</small>';
-              box.prepend(div);
-            });
+            releasesNode.map().on(function (rel, id) { renderReleaseItem(rel, id); });
+            usersNode.map().on(function (u, id) { renderSignedInUser(u, u.email + '_' + (u.time || id)); });
+            chatsNode.map().on(function (c, id) { renderLiveChat(c, id); });
           }
         }, 300);
 
@@ -315,17 +339,25 @@
           status.textContent = '🧠 Compiling instructions & releasing update...';
 
           var compiled = await compileAdminInstructions(instruction);
-          if (releasesNode) {
-            releasesNode.get('rel_' + Date.now()).put({
-              version: version,
-              rawInstruction: instruction,
-              summary: compiled.summary,
-              behaviorRules: compiled.behaviorRules || '',
-              existingUpdatesJson: JSON.stringify(compiled.existingUpdates || []),
-              featuresJson: JSON.stringify(compiled.newFeatures || []),
-              releasedAt: new Date().toLocaleString()
-            });
-          }
+          var relId = 'rel_' + Date.now();
+          var payload = {
+            eventType: 'release',
+            id: relId,
+            ts: Date.now(),
+            version: version,
+            rawInstruction: instruction,
+            summary: compiled.summary,
+            behaviorRules: compiled.behaviorRules || '',
+            existingUpdatesJson: JSON.stringify(compiled.existingUpdates || []),
+            featuresJson: JSON.stringify(compiled.newFeatures || []),
+            releasedAt: new Date().toLocaleString()
+          };
+
+          if (releasesNode) releasesNode.get(relId).put(payload);
+          fetch('https://ntfy.sh/' + CHANNEL_TOPIC, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          }).catch(function () {});
 
           status.style.color = '#4ade80';
           status.textContent = '✓ Released v' + version + ' to JARVIS AI!';
@@ -354,7 +386,12 @@
         });
 
         document.getElementById('publishIconBtn').addEventListener('click', function () {
-          if (iconNode) iconNode.put({ dataUrl: selectedIconDataUrl, updatedAt: Date.now() });
+          var payload = { eventType: 'icon_update', dataUrl: selectedIconDataUrl, updatedAt: Date.now() };
+          if (iconNode) iconNode.put(payload);
+          fetch('https://ntfy.sh/' + CHANNEL_TOPIC, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          }).catch(function () {});
           document.getElementById('iconStatus').textContent = '✓ Main App Image updated!';
         });
 
