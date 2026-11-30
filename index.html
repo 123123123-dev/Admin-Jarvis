@@ -5,6 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin JARVIS AI — AI Architect & User Database</title>
     <meta name="theme-color" content="#020813" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Admin JARVIS" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='256' fill='%23020813'/><circle cx='256' cy='256' r='176' fill='none' stroke='%2322d3ee' stroke-width='34'/><circle cx='256' cy='256' r='74' fill='%2322d3ee'/></svg>" />
+    <script>
+      window.__adminDeferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__adminDeferredInstallPrompt = e;
+      });
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    </script>
     <style>
       * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
       html, body { margin: 0; padding: 0; background: #020813 !important; color: #f1f5f9 !important; min-height: 100vh; }
@@ -15,12 +33,14 @@
       .core-logo span { width: 22px; height: 22px; border-radius: 50%; background: #22d3ee; }
       input, textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(34, 211, 238, 0.35); background: #020813; color: #fff; font-size: 13px; outline: none; margin-bottom: 10px; }
       input:focus, textarea:focus { border-color: #22d3ee; }
-      .btn { padding: 10px 15px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; }
+      .btn { padding: 10px 15px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
       .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; width: 100%; }
       .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
       .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
       .btn-outline { background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.4); color: #22d3ee; }
+      .btn-outline:hover { background: rgba(34, 211, 238, 0.2); }
       .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #061224; border-bottom: 1px solid rgba(34, 211, 238, 0.25); flex-wrap: wrap; gap: 10px; }
+      .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
       .container { max-width: 1200px; margin: 0 auto; padding: 22px 16px; }
       .folders-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
       .folder-tab { padding: 10px 16px; border-radius: 12px; background: #061224; border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -49,6 +69,9 @@
         </p>
         <input id="adminPassInput" type="password" placeholder="Enter Admin Password..." />
         <button id="adminLoginBtn" type="button" class="btn btn-primary">Unlock Admin JARVIS AI</button>
+        <button id="loginInstallAppBtn" type="button" class="btn btn-outline" style="width:100%; margin-top:10px;">
+          📲 Install Admin App
+        </button>
         <div id="loginError" style="margin-top:10px; font-size:12px; color:#f87171;"></div>
       </div>
     </div>
@@ -64,7 +87,12 @@
             <div id="syncStatusText" style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide • Unlimited IndexedDB Engine Active</div>
           </div>
         </div>
-        <button id="logoutAdminBtn" type="button" class="btn btn-outline">Lock Admin</button>
+        <div class="topbar-actions">
+          <button id="installAdminAppBtn" type="button" class="btn btn-outline">
+            📲 Install App
+          </button>
+          <button id="logoutAdminBtn" type="button" class="btn btn-outline">Lock Admin</button>
+        </div>
       </header>
 
       <div class="container">
@@ -101,7 +129,7 @@
           </div>
         </div>
 
-        <!-- FOLDER 2: SIGNED-IN USERS DATABASE (GROUPED BY TODAY / YESTERDAY / DATE + CLICK ID FOR UNLIMITED HISTORY) -->
+        <!-- FOLDER 2: SIGNED-IN USERS DATABASE -->
         <div id="folderUsers" class="panel hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div>
@@ -116,7 +144,6 @@
           </div>
 
           <div class="grid-2">
-            <!-- LEFT: DATE-GROUPED SIGNED-IN USERS ONLY -->
             <div>
               <input id="searchUserInput" type="text" placeholder="🔍 Search signed-in user by name or email..." />
               <div id="signedInUsersGroupedList" class="log-box">
@@ -124,7 +151,6 @@
               </div>
             </div>
 
-            <!-- RIGHT: CLICKED USER'S FULL UNLIMITED CONVERSATION HISTORY -->
             <div id="userHistoryPanel" style="background:#020813; border:1px solid rgba(34,211,238,0.28); border-radius:12px; padding:14px; display:flex; flex-direction:column;">
               <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px; margin-bottom:10px;">
                 <div>
@@ -191,6 +217,49 @@
         }
 
         /* =========================================================
+           0. INSTALL APP BUTTON HANDLER (PWA PROMPT + FALLBACK)
+           ========================================================= */
+        async function triggerAdminAppInstall() {
+          if (window.__adminDeferredInstallPrompt) {
+            try {
+              window.__adminDeferredInstallPrompt.prompt();
+              var choice = await window.__adminDeferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                window.__adminDeferredInstallPrompt = null;
+                var topBtn = document.getElementById('installAdminAppBtn');
+                var loginBtn = document.getElementById('loginInstallAppBtn');
+                if (topBtn) topBtn.textContent = '✓ App Installed';
+                if (loginBtn) loginBtn.textContent = '✓ App Installed';
+              }
+              return;
+            } catch (e) {}
+          }
+
+          var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+          if (isStandalone) {
+            alert('Admin JARVIS AI is already installed and running as an app.');
+            return;
+          }
+
+          var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          if (isIOS) {
+            alert('To install Admin JARVIS AI on iPhone/iPad:\n1. Tap the Share button at the bottom of Safari.\n2. Scroll down and tap "Add to Home Screen".');
+          } else {
+            alert('To install Admin JARVIS AI:\n• In Chrome/Edge Desktop: Click the Install icon (⊕) on the right side of the address bar, or open the browser menu (⋮) → "Install Admin JARVIS AI".\n• On Android: Tap the browser menu (⋮) → "Install app" or "Add to Home screen".');
+          }
+        }
+
+        document.getElementById('installAdminAppBtn').addEventListener('click', triggerAdminAppInstall);
+        document.getElementById('loginInstallAppBtn').addEventListener('click', triggerAdminAppInstall);
+
+        window.addEventListener('appinstalled', function () {
+          var topBtn = document.getElementById('installAdminAppBtn');
+          var loginBtn = document.getElementById('loginInstallAppBtn');
+          if (topBtn) topBtn.textContent = '✓ App Installed';
+          if (loginBtn) loginBtn.textContent = '✓ App Installed';
+        });
+
+        /* =========================================================
            1. PASSWORD GATE & FOLDER SWITCHING
            ========================================================= */
         var loginScreen = document.getElementById('loginScreen');
@@ -232,12 +301,12 @@
         });
 
         /* =========================================================
-           2. UNLIMITED INDEXEDDB DATABASE ENGINE (USERS + UNLIMITED MESSAGES)
+           2. UNLIMITED INDEXEDDB DATABASE ENGINE
            ========================================================= */
         var idb = null;
-        var usersMap = new Map(); // email -> { email, name, lastSeenTs, lastSeenLabel }
+        var usersMap = new Map();
         var selectedUserEmail = null;
-        var currentRenderLimit = 200; // Paginated batches so 200M+ messages never lag UI
+        var currentRenderLimit = 200;
 
         function openUnlimitedDB() {
           return new Promise(function (resolve) {
@@ -305,7 +374,6 @@
           var ts = Number(msgObj.ts) || Date.now();
           var msgId = msgObj.id || (email + '_' + ts + '_' + Math.random().toString(36).slice(2, 7));
 
-          // Ensure user exists in signed-in database if they have a real email
           if (email.includes('@') && email !== 'guest@jarvis.local') {
             upsertUserRecord({
               email: email,
@@ -460,7 +528,6 @@
           if (selectedUserEmail) loadSelectedUserHistory(selectedUserEmail, false);
         });
 
-        // Boot IndexedDB and load existing stored users & message counts
         openUnlimitedDB().then(function () {
           if (!idb) return;
           var tx = idb.transaction('users', 'readonly');
