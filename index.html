@@ -211,9 +211,12 @@
     <script>
       window.addEventListener('DOMContentLoaded', function () {
         var CHANNEL_TOPIC = 'jarvis_ai_admin_bridge_abdullah_v4';
-        var PASS_STORAGE_KEY = 'admin_jarvis_custom_password';
+        var PASS_STORAGE_KEY = 'admin_jarvis_password_987987';
+        localStorage.removeItem('admin_jarvis_custom_password');
+        localStorage.removeItem('admin_jarvis_custom_password_v2');
+
         function getAdminPassword() {
-          return localStorage.getItem(PASS_STORAGE_KEY) || 'Jarvis.987.abc';
+          return localStorage.getItem(PASS_STORAGE_KEY) || 'Jarvis.987987.abc';
         }
 
         /* =========================================================
@@ -271,13 +274,13 @@
           if (adminPassInput.value.trim() === getAdminPassword()) {
             loginScreen.classList.add('hidden');
             adminDashboard.classList.remove('hidden');
-            sessionStorage.setItem('admin_jarvis_unlocked', '1');
+            sessionStorage.setItem('admin_jarvis_unlocked_987987', '1');
           } else {
             loginError.textContent = 'Access Denied: Incorrect Admin Password.';
           }
         }
 
-        if (sessionStorage.getItem('admin_jarvis_unlocked') === '1') {
+        if (sessionStorage.getItem('admin_jarvis_unlocked_987987') === '1') {
           loginScreen.classList.add('hidden');
           adminDashboard.classList.remove('hidden');
         }
@@ -285,7 +288,7 @@
         document.getElementById('adminLoginBtn').addEventListener('click', tryLogin);
         adminPassInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
         document.getElementById('logoutAdminBtn').addEventListener('click', function () {
-          sessionStorage.removeItem('admin_jarvis_unlocked');
+          sessionStorage.removeItem('admin_jarvis_unlocked_987987');
           location.reload();
         });
 
