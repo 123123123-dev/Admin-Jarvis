@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin JARVIS AI — AI Architect & User Database</title>
+    <title>Admin JARVIS AI — AI Architect & SaaS Command Center</title>
     <meta name="theme-color" content="#020813" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -37,6 +37,7 @@
       .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; width: 100%; }
       .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
       .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+      .btn-gold { background: linear-gradient(135deg, #eab308, #f97316); color: #020813; }
       .btn-outline { background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.4); color: #22d3ee; }
       .btn-outline:hover { background: rgba(34, 211, 238, 0.2); }
       .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #061224; border-bottom: 1px solid rgba(34, 211, 238, 0.25); flex-wrap: wrap; gap: 10px; }
@@ -65,7 +66,7 @@
         <div class="core-logo"><span></span></div>
         <h2 style="margin:0 0 6px; color:#fff;">Admin JARVIS AI</h2>
         <p style="margin:0 0 18px; font-size:13px; color:#94a3b8;">
-          AI App Architect & Command Center • Enter Admin Password
+          AI App Architect & SaaS Command Center • Enter Admin Password
         </p>
         <input id="adminPassInput" type="password" placeholder="Enter Admin Password..." />
         <button id="adminLoginBtn" type="button" class="btn btn-primary">Unlock Admin JARVIS AI</button>
@@ -84,13 +85,11 @@
           </div>
           <div>
             <strong style="font-size:16px; color:#fff;">ADMIN JARVIS AI</strong>
-            <div id="syncStatusText" style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide • Unlimited IndexedDB Engine Active</div>
+            <div id="syncStatusText" style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide • Stripe Pro Billing Connected</div>
           </div>
         </div>
         <div class="topbar-actions">
-          <button id="installAdminAppBtn" type="button" class="btn btn-outline">
-            📲 Install App
-          </button>
+          <button id="installAdminAppBtn" type="button" class="btn btn-outline">📲 Install App</button>
           <button id="logoutAdminBtn" type="button" class="btn btn-outline">Lock Admin</button>
         </div>
       </header>
@@ -99,15 +98,16 @@
         <div class="folders-nav">
           <button type="button" class="folder-tab active" data-folder="folderUpdates">📁 1. Update & AI App Architect</button>
           <button type="button" class="folder-tab" data-folder="folderUsers">📁 2. Signed-In Users Database</button>
-          <button type="button" class="folder-tab" data-folder="folderIcon">📁 3. App Shelf Icon Manager</button>
-          <button type="button" class="folder-tab" data-folder="folderSecurity">📁 4. Change Admin Password</button>
+          <button type="button" class="folder-tab" data-folder="folderPro">👑 3. Pro Billing & License Keys</button>
+          <button type="button" class="folder-tab" data-folder="folderIcon">📁 4. App Shelf Icon Manager</button>
+          <button type="button" class="folder-tab" data-folder="folderSecurity">📁 5. Change Admin Password</button>
         </div>
 
         <!-- FOLDER 1: UPDATE & AI APP ARCHITECT -->
         <div id="folderUpdates" class="panel">
           <h3 style="margin-top:0; color:#22d3ee;">📁 Update Folder — AI App Architect</h3>
           <p style="font-size:13px; color:#94a3b8; margin-bottom:14px; line-height:1.5;">
-            Write instructions in plain English to upgrade existing JARVIS features or add new folders at the bottom of <strong>JARVIS FEATURES</strong>.
+            Write instructions in plain English to upgrade existing JARVIS features or add new Pro folders at the bottom of <strong>JARVIS FEATURES</strong>.
           </p>
           <div class="grid-2">
             <div>
@@ -135,7 +135,7 @@
             <div>
               <h3 style="margin:0; color:#22d3ee;">📁 Signed-In Users Database</h3>
               <p style="margin:4px 0 0; font-size:12px; color:#94a3b8;">
-                Organized by sign-in date (<strong>Today</strong>, <strong>Yesterday</strong>, etc.). Click any user ID to inspect their complete, unlimited conversation history.
+                Organized by sign-in date (<strong>Today</strong>, <strong>Yesterday</strong>, etc.). Click any user ID to inspect their complete conversation history.
               </p>
             </div>
             <div style="font-size:12px; color:#4ade80; font-weight:700;" id="dbStatsLabel">
@@ -175,7 +175,36 @@
           </div>
         </div>
 
-        <!-- FOLDER 3: APP IMAGE / SHELF ICON MANAGER -->
+        <!-- FOLDER 3: PRO BILLING & LICENSE KEY GENERATOR -->
+        <div id="folderPro" class="panel hidden">
+          <h3 style="margin-top:0; color:#fde047;">👑 Pro Billing & Customer License Keys</h3>
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:14px; line-height:1.5;">
+            Your Stripe Checkout URL is connected. Either you or a buyer can update the payment link or generate Pro License Keys below.
+          </p>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Stripe Checkout Payment URL:</label>
+              <input id="proCheckoutUrlInput" type="url" value="https://buy.stripe.com/test_28EcN6d2t5vpgSU2lKeEo00" />
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Active Pro License Keys (comma-separated):</label>
+              <textarea id="proKeysCsvInput" rows="3">JARVIS-PRO-2026-VIP, JARVIS-LIFETIME-PRO</textarea>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="generateProKeyBtn" type="button" class="btn btn-outline">+ Generate New Pro Key</button>
+                <button id="saveProConfigBtn" type="button" class="btn btn-gold">👑 Save & Sync Pro Settings</button>
+              </div>
+              <div id="proConfigStatus" style="margin-top:10px; font-size:12px; color:#4ade80;"></div>
+            </div>
+            <div style="background:#020813; border:1px solid rgba(250,204,21,0.3); border-radius:12px; padding:16px;">
+              <strong style="color:#fde047; font-size:13px;">How Automatic Pro Unlocking Works:</strong>
+              <ul style="font-size:12px; color:#cbd5e1; line-height:1.65; padding-left:18px; margin-top:8px;">
+                <li>Users click <strong>⚡ Upgrade to Pro</strong> (or any Pro feature) and pay via your Stripe link.</li>
+                <li>Set Stripe's <strong>After Payment Redirect URL</strong> to your app URL with <code>?pro=unlocked</code> so Pro unlocks automatically upon payment.</li>
+                <li>Users can also enter any generated License Key above to unlock Pro manually.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOLDER 4: APP IMAGE / SHELF ICON MANAGER -->
         <div id="folderIcon" class="panel hidden">
           <h3 style="margin-top:0; color:#22d3ee;">📁 App Image Folder — Set Main App & Shelf Icon</h3>
           <div class="grid-2" style="align-items:center;">
@@ -193,7 +222,7 @@
           </div>
         </div>
 
-        <!-- FOLDER 4: CHANGE ADMIN PASSWORD -->
+        <!-- FOLDER 5: CHANGE ADMIN PASSWORD -->
         <div id="folderSecurity" class="panel hidden">
           <h3 style="margin-top:0; color:#22d3ee;">📁 Security Folder — Change Admin Password</h3>
           <div style="max-width:400px;">
@@ -219,9 +248,6 @@
           return localStorage.getItem(PASS_STORAGE_KEY) || 'Jarvis.987987.abc';
         }
 
-        /* =========================================================
-           0. INSTALL APP BUTTON HANDLER (PWA PROMPT + FALLBACK)
-           ========================================================= */
         async function triggerAdminAppInstall() {
           if (window.__adminDeferredInstallPrompt) {
             try {
@@ -255,16 +281,6 @@
         document.getElementById('installAdminAppBtn').addEventListener('click', triggerAdminAppInstall);
         document.getElementById('loginInstallAppBtn').addEventListener('click', triggerAdminAppInstall);
 
-        window.addEventListener('appinstalled', function () {
-          var topBtn = document.getElementById('installAdminAppBtn');
-          var loginBtn = document.getElementById('loginInstallAppBtn');
-          if (topBtn) topBtn.textContent = '✓ App Installed';
-          if (loginBtn) loginBtn.textContent = '✓ App Installed';
-        });
-
-        /* =========================================================
-           1. PASSWORD GATE & FOLDER SWITCHING
-           ========================================================= */
         var loginScreen = document.getElementById('loginScreen');
         var adminDashboard = document.getElementById('adminDashboard');
         var adminPassInput = document.getElementById('adminPassInput');
@@ -297,15 +313,13 @@
             document.querySelectorAll('.folder-tab').forEach(function (t) { t.classList.remove('active'); });
             tab.classList.add('active');
             var targetId = tab.getAttribute('data-folder');
-            ['folderUpdates', 'folderUsers', 'folderIcon', 'folderSecurity'].forEach(function (id) {
+            ['folderUpdates', 'folderUsers', 'folderPro', 'folderIcon', 'folderSecurity'].forEach(function (id) {
               document.getElementById(id).classList.toggle('hidden', id !== targetId);
             });
           });
         });
 
-        /* =========================================================
-           2. UNLIMITED INDEXEDDB DATABASE ENGINE
-           ========================================================= */
+        /* UNLIMITED INDEXEDDB ENGINE */
         var idb = null;
         var usersMap = new Map();
         var selectedUserEmail = null;
@@ -317,23 +331,16 @@
               var req = indexedDB.open('JarvisAdminUnlimitedDB_v1', 1);
               req.onupgradeneeded = function (e) {
                 var db = e.target.result;
-                if (!db.objectStoreNames.contains('users')) {
-                  db.createObjectStore('users', { keyPath: 'email' });
-                }
+                if (!db.objectStoreNames.contains('users')) db.createObjectStore('users', { keyPath: 'email' });
                 if (!db.objectStoreNames.contains('messages')) {
                   var msgStore = db.createObjectStore('messages', { keyPath: 'id' });
                   msgStore.createIndex('by_email_ts', ['email', 'ts'], { unique: false });
                   msgStore.createIndex('by_email', 'email', { unique: false });
                 }
               };
-              req.onsuccess = function (e) {
-                idb = e.target.result;
-                resolve(idb);
-              };
+              req.onsuccess = function (e) { idb = e.target.result; resolve(idb); };
               req.onerror = function () { resolve(null); };
-            } catch (err) {
-              resolve(null);
-            }
+            } catch (err) { resolve(null); }
           });
         }
 
@@ -343,7 +350,6 @@
           var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
           var yesterdayStart = todayStart - 86400000;
           var targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
           if (targetStart === todayStart) return 'Today';
           if (targetStart === yesterdayStart) return 'Yesterday';
           return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -361,7 +367,6 @@
             lastSeenLabel: u.time || new Date(ts).toLocaleString()
           };
           usersMap.set(email, record);
-
           if (idb) {
             try {
               var tx = idb.transaction('users', 'readwrite');
@@ -378,12 +383,7 @@
           var msgId = msgObj.id || (email + '_' + ts + '_' + Math.random().toString(36).slice(2, 7));
 
           if (email.includes('@') && email !== 'guest@jarvis.local') {
-            upsertUserRecord({
-              email: email,
-              name: msgObj.name || email.split('@')[0],
-              ts: ts,
-              time: new Date(ts).toLocaleString()
-            });
+            upsertUserRecord({ email: email, name: msgObj.name || email.split('@')[0], ts: ts, time: new Date(ts).toLocaleString() });
           }
 
           var entry = {
@@ -401,9 +401,7 @@
               tx.objectStore('messages').put(entry);
               tx.oncomplete = function () {
                 updateTotalStats();
-                if (selectedUserEmail === email) {
-                  loadSelectedUserHistory(email, false);
-                }
+                if (selectedUserEmail === email) loadSelectedUserHistory(email, false);
               };
             } catch (e) {}
           }
@@ -516,9 +514,7 @@
               historyBox.appendChild(div);
             });
 
-            if (scrollToBottom) {
-              historyBox.scrollTop = historyBox.scrollHeight;
-            }
+            if (scrollToBottom) historyBox.scrollTop = historyBox.scrollHeight;
           };
         }
 
@@ -536,17 +532,13 @@
           var tx = idb.transaction('users', 'readonly');
           var req = tx.objectStore('users').getAll();
           req.onsuccess = function () {
-            (req.result || []).forEach(function (u) {
-              usersMap.set(u.email, u);
-            });
+            (req.result || []).forEach(function (u) { usersMap.set(u.email, u); });
             renderGroupedUsersList();
             updateTotalStats();
           };
         });
 
-        /* =========================================================
-           3. LIVE SYNC LISTENERS (NTFY STREAM + GUNDB)
-           ========================================================= */
+        /* LIVE SYNC LISTENERS */
         var seenRels = new Set();
         function renderReleaseItem(rel, id) {
           if (!rel || !rel.version || seenRels.has(id)) return;
@@ -573,7 +565,7 @@
           };
         } catch (e) {}
 
-        var releasesNode = null, usersNode = null, chatsNode = null, iconNode = null;
+        var releasesNode = null, usersNode = null, chatsNode = null, iconNode = null, proConfigNode = null;
         setTimeout(function () {
           if (window.Gun) {
             var gun = Gun([
@@ -586,40 +578,51 @@
             usersNode = DB_ROOT.get('signed_in_users');
             chatsNode = DB_ROOT.get('live_chats');
             iconNode = DB_ROOT.get('app_icon');
+            proConfigNode = DB_ROOT.get('pro_config');
 
             releasesNode.map().on(function (rel, id) { renderReleaseItem(rel, id); });
             usersNode.map().on(function (u) { upsertUserRecord(u); });
             chatsNode.map().on(function (c, id) {
-              if (c && c.message) {
-                c.id = id;
-                storeUserMessage(c);
-              }
+              if (c && c.message) { c.id = id; storeUserMessage(c); }
             });
           }
         }, 300);
 
-        /* =========================================================
-           4. AI APP ARCHITECT COMPILER
-           ========================================================= */
+        /* PRO BILLING & LICENSE KEYS */
+        document.getElementById('generateProKeyBtn').addEventListener('click', function () {
+          var rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+          var newKey = 'JARVIS-PRO-' + rand;
+          var box = document.getElementById('proKeysCsvInput');
+          box.value = (box.value.trim() ? box.value.trim() + ', ' : '') + newKey;
+        });
+
+        document.getElementById('saveProConfigBtn').addEventListener('click', function () {
+          var payload = {
+            checkoutUrl: document.getElementById('proCheckoutUrlInput').value.trim(),
+            keysCsv: document.getElementById('proKeysCsvInput').value.trim(),
+            updatedAt: Date.now()
+          };
+          if (proConfigNode) proConfigNode.put(payload);
+          document.getElementById('proConfigStatus').textContent = '✓ Stripe payment URL & license keys synced to JARVIS AI!';
+        });
+
+        /* AI APP ARCHITECT COMPILER */
         async function compileAdminInstructions(instructionText) {
           var prompt = [
             'You are JARVIS AI Senior Software Architect.',
             'Existing built-in features: ["Two-Way Voice Conversation", "Specialist Matrix (16 Domains)", "Neural Image Studio", "Real-Time World News", "Engineering & Medical Lab", "Live Screen Vision"].',
             'Analyze the Admin instruction: "' + instructionText + '".',
-            '1. If the admin asks to fix, improve, or make an EXISTING feature more accurate/precise, put it inside "existingUpdates" (do NOT put it in "newFeatures" so no duplicate folder is created).',
-            '2. ONLY put an item inside "newFeatures" if the admin explicitly asks to ADD a brand-new feature or folder.',
-            'Return ONLY valid JSON (no markdown, no code fences):',
-            '{"summary":"Clear summary","behaviorRules":"Strict system rules for JARVIS AI","existingUpdates":[{"targetMatch":"Real-Time World News","newSubtitle":"Verified & precise breaking news briefings"}],"newFeatures":[{"title":"Short Title","subtitle":"Short 4-word description","badge":"NEW","type":"video_id_or_general","prompt":"Detailed prompt when clicked"}]}'
+            '1. If the admin asks to fix or improve an EXISTING feature, put it inside "existingUpdates".',
+            '2. ONLY put an item inside "newFeatures" if the admin asks to ADD a brand-new feature or folder.',
+            'Return ONLY valid JSON:',
+            '{"summary":"Clear summary","behaviorRules":"Rules","existingUpdates":[{"targetMatch":"Real-Time World News","newSubtitle":"Verified & precise breaking news briefings"}],"newFeatures":[{"title":"Short Title","subtitle":"Short description","badge":"PRO","type":"video_id_or_general","prompt":"Detailed prompt"}]}'
           ].join('\n');
 
           try {
             var res = await fetch('https://text.pollinations.ai/', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                messages: [{ role: 'user', content: prompt }],
-                model: 'openai'
-              })
+              body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], model: 'openai' })
             });
             if (res.ok) {
               var raw = (await res.text()).replace(/```json|```/gi, '').trim();
@@ -634,33 +637,23 @@
 
           clauses.forEach(function (clause) {
             if (/news|breaking/i.test(clause) && !/\badd\b/i.test(clause)) {
-              existingUpdates.push({
-                targetMatch: 'Real-Time World News',
-                newSubtitle: 'Verified, precise breaking news & briefings'
-              });
+              existingUpdates.push({ targetMatch: 'Real-Time World News', newSubtitle: 'Verified, precise breaking news & briefings' });
             } else if (/\badd\b|\bnew\b|\bfolder\b/i.test(clause)) {
               var cleanName = clause.replace(/^(also\s+)?(add|create|make)\s+(a|an|one\s+more)?\s*/i, '').replace(/\bfolder\b/i, '').trim();
               if (cleanName) {
                 var isVideo = /video/i.test(cleanName);
                 newFeatures.push({
                   title: cleanName.charAt(0).toUpperCase() + cleanName.slice(1, 28),
-                  subtitle: isVideo ? 'Analyze video & camera frames' : 'AI specialized assistant tool',
-                  badge: isVideo ? 'VIDEO' : 'NEW',
+                  subtitle: isVideo ? 'Analyze video & camera frames' : 'AI specialized Pro module',
+                  badge: 'PRO',
                   type: isVideo ? 'video_id' : 'general',
-                  prompt: isVideo
-                    ? 'Video Identification: Analyze all objects, people, text, and actions in this video in detail.'
-                    : 'Run JARVIS ' + cleanName + ' module:'
+                  prompt: isVideo ? 'Video Identification: Analyze all objects, people, text, and actions in this video in detail.' : 'Run JARVIS ' + cleanName + ' module:'
                 });
               }
             }
           });
 
-          return {
-            summary: instructionText,
-            behaviorRules: instructionText,
-            existingUpdates: existingUpdates,
-            newFeatures: newFeatures
-          };
+          return { summary: instructionText, behaviorRules: instructionText, existingUpdates: existingUpdates, newFeatures: newFeatures };
         }
 
         document.getElementById('releaseUpdateBtn').addEventListener('click', async function () {
@@ -693,19 +686,14 @@
           };
 
           if (releasesNode) releasesNode.get(relId).put(payload);
-          fetch('https://ntfy.sh/' + CHANNEL_TOPIC, {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          }).catch(function () {});
+          fetch('https://ntfy.sh/' + CHANNEL_TOPIC, { method: 'POST', body: JSON.stringify(payload) }).catch(function () {});
 
           status.style.color = '#4ade80';
           status.textContent = '✓ Released v' + version + ' to JARVIS AI!';
           document.getElementById('adminInstructionInput').value = '';
         });
 
-        /* =========================================================
-           5. APP SHELF ICON & PASSWORD CHANGE
-           ========================================================= */
+        /* APP SHELF ICON & PASSWORD CHANGE */
         var CYAN_CORE_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='256' fill='%23020813'/><circle cx='256' cy='256' r='176' fill='none' stroke='%2322d3ee' stroke-width='34'/><circle cx='256' cy='256' r='74' fill='%2322d3ee'/></svg>";
         var selectedIconDataUrl = CYAN_CORE_SVG;
         var iconPreviewImg = document.getElementById('iconPreviewImg');
@@ -720,20 +708,14 @@
           var file = e.target.files && e.target.files[0];
           if (!file) return;
           var reader = new FileReader();
-          reader.onload = function (ev) {
-            selectedIconDataUrl = ev.target.result;
-            iconPreviewImg.src = selectedIconDataUrl;
-          };
+          reader.onload = function (ev) { selectedIconDataUrl = ev.target.result; iconPreviewImg.src = selectedIconDataUrl; };
           reader.readAsDataURL(file);
         });
 
         document.getElementById('publishIconBtn').addEventListener('click', function () {
           var payload = { eventType: 'icon_update', dataUrl: selectedIconDataUrl, updatedAt: Date.now() };
           if (iconNode) iconNode.put(payload);
-          fetch('https://ntfy.sh/' + CHANNEL_TOPIC, {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          }).catch(function () {});
+          fetch('https://ntfy.sh/' + CHANNEL_TOPIC, { method: 'POST', body: JSON.stringify(payload) }).catch(function () {});
           document.getElementById('iconStatus').textContent = '✓ Main App Image updated!';
         });
 
