@@ -85,7 +85,7 @@
           </div>
           <div>
             <strong style="font-size:16px; color:#fff;">ADMIN JARVIS AI</strong>
-            <div id="syncStatusText" style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide • Stripe Pro Billing Connected</div>
+            <div id="syncStatusText" style="font-size:11px; color:#22d3ee;">Connected to Live JARVIS AI Worldwide • Stripe Pro Billing & Pro URL Active</div>
           </div>
         </div>
         <div class="topbar-actions">
@@ -98,7 +98,7 @@
         <div class="folders-nav">
           <button type="button" class="folder-tab active" data-folder="folderUpdates">📁 1. Update & AI App Architect</button>
           <button type="button" class="folder-tab" data-folder="folderUsers">📁 2. Signed-In Users Database</button>
-          <button type="button" class="folder-tab" data-folder="folderPro">👑 3. Pro Billing & License Keys</button>
+          <button type="button" class="folder-tab" data-folder="folderPro">👑 3. Pro Billing & Pro Password</button>
           <button type="button" class="folder-tab" data-folder="folderIcon">📁 4. App Shelf Icon Manager</button>
           <button type="button" class="folder-tab" data-folder="folderSecurity">📁 5. Change Admin Password</button>
         </div>
@@ -175,30 +175,30 @@
           </div>
         </div>
 
-        <!-- FOLDER 3: PRO BILLING & LICENSE KEY GENERATOR -->
+        <!-- FOLDER 3: PRO BILLING & PRO PASSWORD -->
         <div id="folderPro" class="panel hidden">
-          <h3 style="margin-top:0; color:#fde047;">👑 Pro Billing & Customer License Keys</h3>
+          <h3 style="margin-top:0; color:#fde047;">👑 Pro Billing & Customer Pro Password</h3>
           <p style="font-size:13px; color:#94a3b8; margin-bottom:14px; line-height:1.5;">
-            Your Stripe Checkout URL is connected. Either you or a buyer can update the payment link or generate Pro License Keys below.
+            Manage your Stripe Checkout URL and the Pro Unlock Password delivered to customers after paying the bill.
           </p>
           <div class="grid-2">
             <div>
               <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Stripe Checkout Payment URL:</label>
               <input id="proCheckoutUrlInput" type="url" value="https://buy.stripe.com/test_28EcN6d2t5vpgSU2lKeEo00" />
-              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Active Pro License Keys (comma-separated):</label>
-              <textarea id="proKeysCsvInput" rows="3">JARVIS-PRO-2026-VIP, JARVIS-LIFETIME-PRO</textarea>
+              <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:5px;">Active Pro Unlock Passwords (comma-separated):</label>
+              <textarea id="proKeysCsvInput" rows="3">Jarvis.987987.abc@AB232323098</textarea>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button id="generateProKeyBtn" type="button" class="btn btn-outline">+ Generate New Pro Key</button>
+                <button id="generateProKeyBtn" type="button" class="btn btn-outline">+ Generate Extra Pro Password</button>
                 <button id="saveProConfigBtn" type="button" class="btn btn-gold">👑 Save & Sync Pro Settings</button>
               </div>
               <div id="proConfigStatus" style="margin-top:10px; font-size:12px; color:#4ade80;"></div>
             </div>
             <div style="background:#020813; border:1px solid rgba(250,204,21,0.3); border-radius:12px; padding:16px;">
-              <strong style="color:#fde047; font-size:13px;">How Automatic Pro Unlocking Works:</strong>
+              <strong style="color:#fde047; font-size:13px;">Post-Payment Pro Unlock & New Pro URL Flow:</strong>
               <ul style="font-size:12px; color:#cbd5e1; line-height:1.65; padding-left:18px; margin-top:8px;">
-                <li>Users click <strong>⚡ Upgrade to Pro</strong> (or any Pro feature) and pay via your Stripe link.</li>
-                <li>Set Stripe's <strong>After Payment Redirect URL</strong> to your app URL with <code>?pro=unlocked</code> so Pro unlocks automatically upon payment.</li>
-                <li>Users can also enter any generated License Key above to unlock Pro manually.</li>
+                <li><strong>1. Stripe Payment:</strong> Users click <em>Pay Bill on Stripe</em> and complete checkout.</li>
+                <li><strong>2. Password Issuance:</strong> Set Stripe's post-payment redirect URL to <code>https://jarvis-ai-wine-seven.vercel.app/?paid=1</code> to display <code>Jarvis.987987.abc@AB232323098</code> automatically.</li>
+                <li><strong>3. New Pro URL & PWA Install:</strong> Entering the password unlocks all Pro features, switches the URL to <code>?pro=1&key=Jarvis.987987.abc%40AB232323098</code>, and binds the PWA manifest so installing from that URL keeps <strong>PRO</strong> permanently active.</li>
               </ul>
             </div>
           </div>
@@ -280,6 +280,13 @@
 
         document.getElementById('installAdminAppBtn').addEventListener('click', triggerAdminAppInstall);
         document.getElementById('loginInstallAppBtn').addEventListener('click', triggerAdminAppInstall);
+
+        window.addEventListener('appinstalled', function () {
+          var topBtn = document.getElementById('installAdminAppBtn');
+          var loginBtn = document.getElementById('loginInstallAppBtn');
+          if (topBtn) topBtn.textContent = '✓ App Installed';
+          if (loginBtn) loginBtn.textContent = '✓ App Installed';
+        });
 
         var loginScreen = document.getElementById('loginScreen');
         var adminDashboard = document.getElementById('adminDashboard');
@@ -588,10 +595,10 @@
           }
         }, 300);
 
-        /* PRO BILLING & LICENSE KEYS */
+        /* PRO BILLING & PRO PASSWORD SYNC */
         document.getElementById('generateProKeyBtn').addEventListener('click', function () {
           var rand = Math.random().toString(36).substring(2, 8).toUpperCase();
-          var newKey = 'JARVIS-PRO-' + rand;
+          var newKey = 'Jarvis.Pro.' + rand;
           var box = document.getElementById('proKeysCsvInput');
           box.value = (box.value.trim() ? box.value.trim() + ', ' : '') + newKey;
         });
@@ -603,7 +610,7 @@
             updatedAt: Date.now()
           };
           if (proConfigNode) proConfigNode.put(payload);
-          document.getElementById('proConfigStatus').textContent = '✓ Stripe payment URL & license keys synced to JARVIS AI!';
+          document.getElementById('proConfigStatus').textContent = '✓ Stripe URL & Pro Unlock Password synced to JARVIS AI!';
         });
 
         /* AI APP ARCHITECT COMPILER */
